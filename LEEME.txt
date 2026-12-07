@@ -1,0 +1,13 @@
+ACTUALIZAR TERRENOS AZUAY
+
+1. Extrae este archivo ZIP en tu computadora.
+2. Abre tu repositorio: https://github.com/almeja19/Terrenos_Azuay
+3. Selecciona Add file > Upload files.
+4. Abre la carpeta extraída y selecciona los dos archivos: index.html y estadistica.html. Arrastra los dos a GitHub.
+5. GitHub reemplazará el index.html anterior y añadirá estadistica.html. No es necesario borrar los demás archivos.
+6. Pulsa Commit changes. Espera unos minutos y actualiza la página usando Ctrl + F5.
+7. En el menú, haz clic en Estadística. En la página principal puedes seleccionar filtros antes de entrar a Estadística; los filtros se guardan durante la sesión del navegador.
+
+Ambas páginas incluyen copias de los datos para facilitar su funcionamiento. Si más adelante modificas la base, tendrás que actualizar ambas copias para que coincidan.
+
+La nueva página calcula r de Pearson, r² de Pearson y el R² de tu recta. El R² de tu recta puede ser negativo y solo coincide con r² en el ajuste lineal óptimo con intercepto (si hay variación en ambas variables). Las curvas y la superficie muestran J = suma de errores cuadrados / (2n). El ECM es la misma suma dividida para n.
