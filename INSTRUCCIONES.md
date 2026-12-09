@@ -9,14 +9,17 @@
 
 ## 2. Qué hace cada archivo
 
-- `index.html`: contenido y secciones de la página.
-- `estilos.css`: colores, tamaños y distribución para computadora y celular.
-- `app.js`: filtros, recomendaciones, mapa, tablas, gráficos y comparación.
+- `index.html`: portada y enlaces principales.
+- `explorar.html` y `explorar.js`: mapa, filtros, catálogo y selección de terrenos.
+- `comparador.html` y `comparador.js`: tabla, gráfico de precios e informe de los terrenos seleccionados.
+- `estadistica.html`: análisis con pestañas internas, gráficos, regresión, residuos y función de costo. Lee la misma base `data/terrenos.js` que las otras páginas.
+- `estilos.css`: estilos compartidos por Exploración y el comparador; la portada y Estadística también tienen estilos dentro de sus archivos.
+- `app.js`: archivo de una versión anterior; las páginas actuales no lo cargan.
 - `data/terrenos.js`: copia de los registros que utiliza la página, en formato JavaScript. El campo «Valor por m2» proviene del Excel y no se recalcula al abrir.
 - `data/base_original.xlsx`: copia del Excel recibido. La aplicación utiliza `terrenos.js`, no lee automáticamente este Excel.
 - `data/limites.js`: polígonos geográficos y nombres preparados para el mapa.
 - `vendor/leaflet.js` y `vendor/leaflet.css`: biblioteca de mapas Leaflet 1.9.4.
-- `vendor/chart.umd.js`: biblioteca Chart.js 4.4.7 para el gráfico de dispersión. El gráfico de cajas se genera con SVG y JavaScript.
+- `vendor/chart.umd.js`: biblioteca Chart.js 4.4.7 utilizada por el comparador. Estadística incluye una copia de Chart.js en su HTML; sus cajas se generan con SVG y JavaScript.
 - `actualizar_base.py`: utilidad opcional para convertir un Excel nuevo a `data/terrenos.js`; no es necesaria para ver la página.
 - `INSTRUCCIONES.md`: esta guía.
 
@@ -24,7 +27,7 @@
 
 1. Abre Visual Studio Code.
 2. Selecciona **Archivo > Abrir carpeta** y elige `Terrenos_Azuay`.
-3. En el panel izquierdo abre `index.html` para cambiar textos, `estilos.css` para colores o `app.js` para comportamiento.
+3. En el panel izquierdo abre `index.html` para la portada; `explorar.html` y `explorar.js` para el mapa y los filtros; `comparador.html` y `comparador.js` para la comparación; o `estadistica.html` para los gráficos y el análisis.
 4. Guarda con **Ctrl + S**.
 5. Vuelve al navegador y pulsa **F5** para ver los cambios.
 6. Para que se vean en la página publicada, sube también los archivos modificados a GitHub.
@@ -34,7 +37,7 @@
 1. Entra a https://github.com e inicia sesión. Pulsa el signo **+** y **New repository**.
 2. Escribe un nombre, por ejemplo `terrenos-azuay`. Selecciona **Public** si quieres que cualquier persona pueda ver el sitio y el código, y pulsa **Create repository**.
 3. En el repositorio, selecciona **Add file > Upload files**. En algunos repositorios nuevos aparece primero **uploading an existing file**.
-4. Abre la carpeta `Terrenos_Azuay` en tu computadora. Selecciona **su contenido**, incluyendo `index.html`, `estilos.css`, `app.js`, las carpetas `data` y `vendor`, y los demás archivos. Arrástralos al área de GitHub. No subas solamente la carpeta que los contiene: `index.html` debe quedar visible en la raíz del repositorio. Si tu navegador no admite arrastrar carpetas, usa GitHub Desktop o sube los archivos respetando las rutas `data/` y `vendor/`.
+4. Abre la carpeta `Terrenos_Azuay` en tu computadora. Selecciona **su contenido**, incluyendo `index.html`, `explorar.html`, `explorar.js`, `comparador.html`, `comparador.js`, `estadistica.html`, `estilos.css`, las carpetas `data` y `vendor`, y los demás archivos. Arrástralos al área de GitHub. No subas solamente la carpeta que los contiene: `index.html` debe quedar visible en la raíz del repositorio. Si tu navegador no admite arrastrar carpetas, usa GitHub Desktop o sube los archivos respetando las rutas `data/` y `vendor/`.
 5. Pulsa **Commit changes** y espera a que termine la carga.
 6. En el repositorio entra en **Settings > Pages**.
 7. En **Build and deployment > Source**, elige **Deploy from a branch**.
@@ -58,16 +61,19 @@ La página no cambia automáticamente al modificar `base_original.xlsx`. Para ac
 6. Guarda el Excel nuevo dentro de la carpeta del proyecto con el nombre sencillo `nueva_base.xlsx`.
 7. Con la carpeta del proyecto abierta en VS Code, selecciona **Terminal > Nuevo terminal** y ejecuta `python actualizar_base.py nueva_base.xlsx` (o `py actualizar_base.py nueva_base.xlsx`).
 8. Si aparece un error, corrige lo que indica y vuelve a ejecutar el comando. Si termina correctamente, habrá actualizado `data/terrenos.js` sin modificar tu Excel.
-9. Abre o recarga `index.html` y comprueba filtros y cantidades. Para actualizar la página publicada, sube el nuevo `data/terrenos.js` a la misma ruta de GitHub y realiza un commit. Si quieres que el Excel de respaldo también cambie, reemplázalo por separado en `data/base_original.xlsx`.
+9. Abre o recarga `index.html`, Explora terrenos, el comparador y Estadística para comprobar filtros y cantidades. Para actualizar la página publicada, sube el nuevo `data/terrenos.js` a la misma ruta de GitHub y realiza un commit. Si quieres que el Excel de respaldo también cambie, reemplázalo por separado en `data/base_original.xlsx`.
 
 ## 6. Cómo se calculan los resultados
 
-- Los filtros del mapa se combinan con «y»: cada resultado cumple todos los filtros activos. Los de búsqueda ideal se añaden a los filtros del mapa.
-- Las medianas se calculan solamente con datos numéricos disponibles. Sin valores se muestra un guion. Servicios y alcantarillado muestran cuántos responden «Si» sobre el total de la ubicación filtrada.
-- La puntuación es descriptiva: 1 punto por servicios básicos, 1 por alcantarillado y 1 por topografía plana. Va de 0 a 3. No indica que el precio sea adecuado ni garantiza una compra conveniente. Las opciones se ordenan por mayor puntuación y, en caso de empate, por menor precio.
-- En el gráfico de cajas se usa interpolación lineal para Q1, mediana y Q3. Los bigotes terminan en el dato más extremo dentro de 1,5 IQR; los puntos fuera de ese rango son atípicos.
-- El acercamiento del gráfico de dispersión usa los percentiles 95 de superficie y precio; la tabla contiene los puntos visibles y se restablece con la escala completa.
-- Favoritos se guardan en el navegador y dispositivo utilizados, si este permite almacenamiento local; no se sincronizan entre dispositivos. La comparación dura durante la sesión de la página.
+- Los filtros de Explora terrenos se combinan: cada resultado debe cumplir todas las condiciones activas. Los filtros se conservan durante la sesión y afectan al comparador y a Estadística.
+- Pulsa «Comparar» en las tarjetas y abre el comparador. Puedes añadir otros registros de la base. Los seleccionados que no cumplen los filtros quedan guardados, pero no entran en la tabla, el gráfico ni las conclusiones hasta que vuelvan a cumplirlos.
+- El informe compara precio total, superficie, precio por m², servicios, alcantarillado y topografía. Puedes indicar una ubicación y zona preferidas. Si hay empates, se muestran los registros empatados; los valores faltantes no se inventan.
+- Las medianas y cuartiles usan los datos numéricos disponibles y la interpolación lineal. En el boxplot los bigotes llegan al dato más extremo dentro de 1,5 veces el rango intercuartílico; los puntos exteriores son posibles valores atípicos.
+- En Estadística, el estudio principal utiliza metraje (X) y valor (Y). Las pestañas internas organizan variación, gráficos por ubicación, relación, residuos y ajuste. Los dos gráficos por ubicación responden a los filtros; las variables X/Y y θ no los modifican.
+- La varianza, desviación estándar y covarianza son muestrales y usan n − 1. El coeficiente de variación requiere al menos dos datos y una media positiva. Pearson y la regresión utilizan pares completos.
+- EMC es el promedio de los residuos al cuadrado; la función de costo es J = EMC / 2. Las barras ajustan la misma recta y el botón de mejor modelo minimiza J para las variables y filtros elegidos.
+- La prueba predictiva divide los pares reproduciblemente en grupos de ajuste y prueba, manteniendo juntos los registros con el mismo enlace de anuncio. Es una sola división y no garantiza la precisión para futuros terrenos.
+- Favoritos se guardan en el navegador y dispositivo utilizados; los filtros y la selección para comparar duran la sesión, si el navegador permite el almacenamiento.
 
 ## 7. Fuentes y limitaciones del mapa
 
