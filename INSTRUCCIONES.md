@@ -11,7 +11,7 @@
 
 - `index.html`: portada y enlaces principales.
 - `explorar.html` y `explorar.js`: mapa, filtros, catálogo y selección de terrenos.
-- `comparador.html` y `comparador.js`: tabla, gráfico de precios e informe de los terrenos seleccionados.
+- `comparador.html` y `comparador.js`: tabla, gráficos de precios y superficie, y comparación de los terrenos seleccionados.
 - `estadistica.html`: análisis con pestañas internas, gráficos, regresión, residuos y función de costo. Lee la misma base `data/terrenos.js` que las otras páginas.
 - `estilos.css`: estilos compartidos por Exploración y el comparador; la portada y Estadística también tienen estilos dentro de sus archivos.
 - `app.js`: archivo de una versión anterior; las páginas actuales no lo cargan.
@@ -69,10 +69,10 @@ La página no cambia automáticamente al modificar `base_original.xlsx`. Para ac
 - Pulsa «Comparar» en las tarjetas y abre el comparador. Puedes añadir otros registros de la base. Los seleccionados que no cumplen los filtros quedan guardados, pero no entran en la tabla, el gráfico ni las conclusiones hasta que vuelvan a cumplirlos.
 - El comparador muestra gráficos de precio total y superficie, la tabla y una conclusión automática. Calcula las diferencias de precio y superficie entre cada pareja de terrenos; si hay muchas parejas, se consultan por páginas. El texto utiliza los filtros y los terrenos elegidos, e incluye ubicación, zona, servicios, alcantarillado y topografía. Si hay empates, se muestran todos; los valores faltantes no se inventan.
 - Las medianas y cuartiles usan los datos numéricos disponibles y la interpolación lineal. En el boxplot los bigotes llegan al dato más extremo dentro de 1,5 veces el rango intercuartílico; los puntos exteriores son posibles valores atípicos.
-- En Estadística, el estudio principal utiliza metraje (X) y valor (Y). Las pestañas internas organizan variación, relación, residuos, ajuste y gráficos por ubicación. Las variables se eligen en Relación y recta; los indicadores de error están en Errores y en Ajusta el modelo. Los dos gráficos por ubicación responden a los filtros; las variables X/Y y θ no los modifican.
+- En Estadística, el estudio principal utiliza metraje (X) y valor (Y). Las pestañas internas organizan variación, relación y residuos, error medio cuadrático, ajuste y gráficos por ubicación. Las variables se eligen en Relación y residuos; los indicadores de error están en Error medio cuadrático. Los dos gráficos por ubicación responden a los filtros; las variables X/Y y θ no los modifican.
 - La varianza, desviación estándar y covarianza son muestrales y usan n − 1. El coeficiente de variación requiere al menos dos datos y una media positiva. Pearson y la regresión utilizan pares completos.
 - EMC es el promedio de los residuos al cuadrado; la función de costo es J = EMC / 2. Las barras ajustan la misma recta y el botón de mejor modelo minimiza J para las variables y filtros elegidos.
-- La prueba predictiva está en la sección desplegable de Errores y predicción. Divide los pares reproduciblemente en grupos de ajuste y prueba, manteniendo juntos los registros con el mismo enlace de anuncio. Es una sola división y no garantiza la precisión para futuros terrenos.
+- La prueba predictiva está en la sección desplegable de Relación y residuos. Divide los pares reproduciblemente en grupos de ajuste y prueba, manteniendo juntos los registros con el mismo enlace de anuncio. Es una sola división y no garantiza la precisión para futuros terrenos.
 - Favoritos se guardan en el navegador y dispositivo utilizados; los filtros y la selección para comparar duran la sesión, si el navegador permite el almacenamiento.
 
 ## 7. Fuentes y limitaciones del mapa
