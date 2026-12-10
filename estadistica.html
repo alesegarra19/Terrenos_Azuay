@@ -254,12 +254,15 @@ function buildTables(){
 
 function graphNote(id,text){$(id).textContent=text}
 function updateGraphNotes(){
- if(!valid){for(let id of ['model-note','cost0-note','cost1-note','surface-note','emc-note','emc-conclusion'])graphNote(id,`Con estos filtros no hay una recta única. Se necesitan al menos dos pares y variación en ${X.name.toLowerCase()}.`);return}
+ if(!valid){for(let id of ['model-note','cost0-note','cost1-note','surface-note','emc-note','emc-conclusion','model-quality-note'])graphNote(id,`Con estos filtros no hay una recta única. Se necesitan al menos dos pares y variación en ${X.name.toLowerCase()}.`);return}
  const cost=loss(theta0,theta1),best=loss(optimal0,optimal1),base=syy/n;
  const slope=Math.abs(theta1)<1e-12?`la estimación de ${Y.name.toLowerCase()} permanece casi igual`:`el modelo estima que ${Y.name.toLowerCase()} ${theta1>0?'aumenta':'disminuye'} ${paramNumber(Math.abs(theta1))} ${Y.unit}`;
  const fit=r===null?'El R² no se define porque Y no varía.':`La mejor recta explica el ${number(r*r*100,2)} % de la variación observada de ${Y.name.toLowerCase()}.`;
  const ratio=(xKey==='sqm'||yKey==='sqm')?' El valor por m² se calcula con el valor y el metraje; esa relación matemática influye en su comparación.':'';
  graphNote('model-note',`Cada punto representa un terreno. Para los ${n} pares, por cada unidad adicional de ${X.name.toLowerCase()} (${X.unit}), ${slope}. ${fit}${n===2?' Con solo dos pares, interpreta con cautela.':''}${ratio}`);
+ const r2Current=modelR2(theta0,theta1);
+ const quality=r2Current===null?'No se puede clasificar el ajuste porque Y no presenta variación.':r2Current<0?'El ajuste actual es deficiente: predice peor que utilizar la media de Y como estimación constante.':r2Current<.4?'El ajuste actual es limitado: la recta explica una proporción baja de la variación de Y.':r2Current<.7?'El ajuste actual es moderado: explica una parte importante, pero todavía queda variación sin explicar.':'El ajuste actual es bueno en esta muestra: la recta explica una proporción alta de la variación de Y.';
+ graphNote('model-quality-note',`${quality} R² = ${number(r2Current,4)} (${r2Current===null?'no disponible':number(r2Current*100,2)+' % de variación explicada'}). Esta valoración describe el ajuste a los terrenos seleccionados; no garantiza por sí sola buenas predicciones para terrenos nuevos. Revisa también los residuos y la prueba con terrenos reservados.`);
  let slice0=my-theta1*mx,sumXX=pairs.reduce((v,p)=>v+p.area*p.area,0),slice1=sumXX>0?pairs.reduce((v,p)=>v+p.area*(p.price-theta0),0)/sumXX:null;
  const j0=loss(slice0,theta1),outside0=Math.abs(slice0-optimal0)>interRange?' El mínimo está fuera de la escala visible.':'';
  graphNote('cost0-note',`Con θ₁ fijo en ${paramNumber(theta1)}, el menor error de esta curva es J = ${number(j0,2)} cuando θ₀ = ${paramNumber(slice0)}. Al acercarse a este valor, J disminuye; al alejarse, aumenta.${outside0}`);
@@ -317,6 +320,13 @@ function renderLocationCharts(){
  if(pairsArea.length<2){$('locations-scatter-note').textContent='Se necesitan al menos dos registros con superficie y precio para analizar su relación.';return}
  let nn=pairsArea.length,mx=pairsArea.reduce((v,p)=>v+p.area,0)/nn,my=pairsArea.reduce((v,p)=>v+p.price,0)/nn,xx=pairsArea.reduce((v,p)=>v+(p.area-mx)**2,0),yy=pairsArea.reduce((v,p)=>v+(p.price-my)**2,0),xy=pairsArea.reduce((v,p)=>v+(p.area-mx)*(p.price-my),0),corr=xx&&yy?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null;
  $('locations-scatter-note').textContent=corr===null?`Con ${nn} registros, no es posible calcular Pearson porque una de las variables no cambia.`:`En ${nn} registros, la relación lineal es ${corr>=0?'positiva':'negativa'} y ${Math.abs(corr)<.3?'débil':Math.abs(corr)<.7?'moderada':'fuerte'} (r = ${number(corr,4)}). La relación no demuestra causalidad.${nn===2?' Con solo dos pares, interpreta el resultado con cautela.':''}`;
+ const areaStats=miniStats(pairsArea.map(p=>p.area)),priceStats=miniStats(pairsArea.map(p=>p.price));
+ const variability=cv=>cv===null?'no se pudo calcular':cv>=50?'alta':cv>=20?'moderada':'baja';
+ const areaCv=areaStats.cv,priceCv=priceStats.cv;
+ const variationText=`La superficie presenta una variabilidad relativa ${variability(areaCv)} (CV = ${areaCv===null?'—':number(areaCv,2)+' %'}), mientras que el precio total presenta una variabilidad relativa ${variability(priceCv)} (CV = ${priceCv===null?'—':number(priceCv,2)+' %'}).`;
+ const relationText=corr===null?'No se puede establecer la fuerza de la relación lineal porque una de las variables no presenta variación suficiente.':`El coeficiente de Pearson es r = ${number(corr,4)}, lo que indica una relación lineal ${corr>=0?'directa (positiva)':'inversa (negativa)'} y ${Math.abs(corr)<.3?'débil':Math.abs(corr)<.7?'moderada':'fuerte'}.`;
+ const practicalText=corr!==null&&Math.abs(corr)>=.7?'En esta selección, la superficie está estrechamente asociada con el precio, pero esto no significa que sea el único factor que determina el valor de un terreno.':'La superficie por sí sola no describe suficientemente las diferencias de precio; conviene considerar también ubicación, precio por m², servicios básicos, alcantarillado y otras características disponibles.';
+ $('locations-final-conclusion').textContent=pairsArea.length<2?`Hay ${pairsArea.length} registros completos para comparar superficie y precio. Se necesitan al menos dos para calcular su variabilidad y correlación.`:`Conclusión final (${pairsArea.length} terrenos): ${variationText} ${relationText} ${practicalText} Una correlación alta no demuestra causalidad ni identifica automáticamente el mejor terreno; la decisión debe combinar precio, superficie y condiciones de ubicación y servicios. Los CV se interpretan como referencias descriptivas (menos de 20 % baja, de 20 % a menos de 50 % moderada y 50 % o más alta), no como límites universales.`;
 }
 function setupAnalysisTabs(){
  const tabs=[...document.querySelectorAll('[role="tab"][data-analysis-tab]')],panels=[...document.querySelectorAll('[role="tabpanel"][data-analysis-panel]')],keys=tabs.map(t=>t.dataset.analysisTab);
